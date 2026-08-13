@@ -3,6 +3,7 @@ const User = require("../models/User");
 const cloudinary = require('../middleware/cloudinary');
 const axios = require("axios");
 const dotenv = require('dotenv');
+const { parseIngredient } = require("../utils/ingredientParser.js");
 
 dotenv.config({ path: "./.env" });
 
@@ -196,7 +197,7 @@ module.exports = {
         cookTime: recipeData.cookTime || null,
         totalTime: recipeData.totalTime || null,
         ingredients: (recipeData.recipeIngredients || []).map(ing =>
-          typeof ing === "string" ? ing : ing.text || ""
+          parseIngredient(typeof ing === "string" ? ing : ing.text || "")
         ),
         method: (recipeData.recipeInstructions || []).map(step =>
           typeof step === "string" ? step : step.text || ""
