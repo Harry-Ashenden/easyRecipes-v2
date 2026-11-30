@@ -57,6 +57,7 @@ const LoginForm = () => {
                     <input
                         type="email"
                         name="email"
+                        autoComplete="username"
                         value={formData.email}
                         onChange={handleChange}
                         className="input validator"
@@ -77,6 +78,7 @@ const LoginForm = () => {
                     <input
                         type="password"
                         name="password"
+                        autoComplete="current-password"
                         value={formData.password}
                         onChange={handleChange}
                         className="input input-bordered"

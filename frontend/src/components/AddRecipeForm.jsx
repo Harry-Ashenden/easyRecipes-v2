@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createRecipe } from "../services/api";
 import TagSelector from "../components/TagSelector";
+import IngredientForm from "../components/IngredientForm";
 
 const AddRecipeForm = () => {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ const AddRecipeForm = () => {
   const [prepTime, setPrepTime] = useState("");
   const [cookTime, setCookTime] = useState("");
   const [totalTime, setTotalTime] = useState("");
-  const [ingredients, setIngredients] = useState("");
+  const [ingredients, setIngredients] = useState([]);
   const [method, setMethod] = useState("");
   const [sourceLink, setSourceLink] = useState("");
   const [image, setImage] = useState(null);
@@ -30,7 +31,7 @@ const AddRecipeForm = () => {
       formData.append("prepTime", prepTime);
       formData.append("cookTime", cookTime);
       formData.append("totalTime", totalTime);
-      formData.append("ingredients", ingredients.trim());
+      formData.append("ingredients", JSON.stringify(ingredients));
       formData.append("method", method.trim());
       formData.append("sourceLink", sourceLink);
       formData.append("tags", selectedTags.join("\n"));
@@ -114,7 +115,15 @@ const AddRecipeForm = () => {
         </div>
 
         {/* Ingredients */}
-        <div>
+        <IngredientForm
+          ingredients={ingredients}
+          onAddIngredient={(newIngredient) => setIngredients([...ingredients, newIngredient])}
+          onEditIngredient={(index, updatedIngredient) =>
+            setIngredients(ingredients.map((ing, i) => (i === index ? updatedIngredient : ing)))
+          }
+          onRemoveIngredient={(index) => setIngredients(ingredients.filter((_, i) => i !== index))}
+        />
+        {/* <div>
           <label className="block font-medium mb-1">Ingredients (one per line)</label>
           <textarea
             className="textarea textarea-bordered w-full"
@@ -124,7 +133,7 @@ const AddRecipeForm = () => {
             placeholder="e.g. 2 cups flour"
             required
           />
-        </div>
+        </div> */}
 
         {/* Method */}
         <div>

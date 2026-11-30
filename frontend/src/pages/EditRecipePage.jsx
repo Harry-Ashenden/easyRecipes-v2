@@ -124,6 +124,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getRecipeById, updateRecipe } from "../services/api";
 import TagSelector from "../components/TagSelector";
+import IngredientForm from "../components/IngredientForm";
 
 const EditRecipePage = () => {
   const { recipeId } = useParams();
@@ -134,7 +135,7 @@ const EditRecipePage = () => {
     prepTime: "",
     cookTime: "",
     totalTime: "",
-    ingredients: "",
+    ingredients: [],
     method: "",
     sourceLink: "",
     file: null,
@@ -152,7 +153,7 @@ const EditRecipePage = () => {
           prepTime: data.prepTime,
           cookTime: data.cookTime,
           totalTime: data.totalTime,
-          ingredients: data.ingredients.join("\n"),
+          ingredients: data.ingredients,
           method: data.method.join("\n"),
           sourceLink: data.sourceLink,
           file: null,
@@ -187,7 +188,7 @@ const EditRecipePage = () => {
     formData.append("prepTime", form.prepTime);
     formData.append("cookTime", form.cookTime);
     formData.append("totalTime", form.totalTime);
-    formData.append("ingredients", form.ingredients);
+    formData.append("ingredients", JSON.stringify(form.ingredients)); 
     formData.append("method", form.method);
     formData.append("sourceLink", form.sourceLink);
     if (selectedTags.length > 0) {
@@ -277,21 +278,25 @@ const EditRecipePage = () => {
           </div>
         </div>
 
-        {/* Ingredients */}
-        <div>
-          <label className="block font-medium mb-1">
-            Ingredients (one per line)
-          </label>
-          <textarea
-            name="ingredients"
-            className="textarea textarea-bordered w-full"
-            rows={5}
-            value={form.ingredients}
-            onChange={handleChange}
-            placeholder="e.g. 2 cups flour"
-            required
-          />
-        </div>
+    {/* Ingredients */}
+    <IngredientForm
+      ingredients={form.ingredients}
+      onAddIngredient={(newIngredient) =>
+        setForm((prev) => ({ ...prev, ingredients: [...prev.ingredients, newIngredient] }))
+      }
+      onEditIngredient={(index, updatedIngredient) =>
+        setForm((prev) => ({
+          ...prev,
+          ingredients: prev.ingredients.map((ing, i) => (i === index ? updatedIngredient : ing)),
+        }))
+      }
+      onRemoveIngredient={(index) =>
+        setForm((prev) => ({
+          ...prev,
+          ingredients: prev.ingredients.filter((_, i) => i !== index),
+        }))
+      }
+    />
 
         {/* Method */}
         <div>

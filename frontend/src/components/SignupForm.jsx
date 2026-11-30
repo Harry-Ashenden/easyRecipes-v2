@@ -48,6 +48,7 @@ const SignupForm = () => {
                     <input
                         type="text"
                         name="username"
+                        autoComplete="username"
                         value={formData.username}
                         onChange={handleChange}
                         className="input validator"
@@ -66,6 +67,7 @@ const SignupForm = () => {
                     <input
                         type="email"
                         name="email"
+                        autoComplete="email"
                         value={formData.email}
                         onChange={handleChange}
                         className="input validator"
@@ -83,6 +85,7 @@ const SignupForm = () => {
                     <input
                         type="password"
                         name="password"
+                        autoComplete="new-password"
                         value={formData.password}
                         onChange={handleChange}
                         className="input validator"
