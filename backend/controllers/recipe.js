@@ -102,8 +102,8 @@ module.exports = {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Split the arrays
-      const ingredientsArray = ingredients.split('\n');
+      // Split the arrays and ingredients
+      const parsedIngredients = req.body.ingredients ? JSON.parse(req.body.ingredients) : [];
       const methodArray = method.split('\n');
       const tagsArray = tags.split('\n');
 
@@ -127,7 +127,7 @@ module.exports = {
         prepTime,
         cookTime,
         totalTime,
-        ingredients: ingredientsArray,
+        ingredients: parsedIngredients,
         method: methodArray,
         supabaseUserId: req.supabaseUserId,
         username: user.username,
@@ -269,7 +269,7 @@ module.exports = {
         prepTime: prepTime || recipe.prepTime,
         cookTime: cookTime || recipe.cookTime,
         totalTime: totalTime || recipe.totalTime,
-        ingredients: ingredients ? ingredients.split('\n') : recipe.ingredients,
+        ingredients: ingredients ? JSON.parse(ingredients) : recipe.ingredients,
         method: method ? method.split('\n') : recipe.method,
         tags: parsedTags,
         sourceLink: sourceLink ?? recipe.sourceLink
