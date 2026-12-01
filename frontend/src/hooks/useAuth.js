@@ -34,11 +34,10 @@ export const signUpUser = async (email, password, username) => {
  * @param {string} password
  * @param {boolean} rememberMe
  */
+
 export const loginUser = async (email, password) => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
   if (error) throw new Error(error.message);
-
   return data.user;
 };
 
@@ -61,6 +60,13 @@ export const registerUserPasskey = async () => {
   const { data, error } = await supabase.auth.registerPasskey();
   if (error) throw new Error(error.message);
   return data;
+};
+
+// Login with a passkey (biometric)
+export const loginWithPasskey = async () => { 
+  const { data, error } = await supabase.auth.signInWithPasskey(); 
+  if (error) throw new Error(error.message); 
+  return data.user; 
 };
 
 export { supabase };

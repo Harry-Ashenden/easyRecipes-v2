@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { loginUser } from "../hooks/useAuth";
+import { loginUser, loginWithPasskey } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
@@ -39,9 +39,18 @@ const LoginForm = () => {
         }
     };
 
-    // Handle Biometric Login (Placeholder)
-    const handleBiometricLogin = () => {
-        toast.info("Biometric login coming soon!", {position: "top-center"});
+    // Handle Biometric Login
+    const handleBiometricLogin = async () => { 
+        setLoading(true); 
+        try { 
+            await loginWithPasskey(); 
+            toast.success("Login successful!"); 
+            navigate("/profile"); 
+        } catch (error) { 
+            toast.error(error.message || "Biometric login failed.", {position: "top-center"}); 
+        } finally { 
+            setLoading(false); 
+        } 
     };
 
     return (
@@ -93,7 +102,7 @@ const LoginForm = () => {
             </form>
 
             {/* Biometric Login Button */}
-            <button className="btn btn-primary" onClick={handleBiometricLogin}>
+            <button className="btn btn-primary" onClick={handleBiometricLogin} disabled={loading}>
                 Biometric login
             </button>
         </div>
