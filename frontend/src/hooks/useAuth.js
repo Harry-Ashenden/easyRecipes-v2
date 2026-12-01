@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 // Initialize Supabase client
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
+  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  { auth: { experimental: { passkey: true } } }
 );
 
 /**
@@ -53,6 +54,13 @@ export const getCurrentUser = async () => {
   const { data, error } = await supabase.auth.getUser();
   if (error) return null;
   return data.user;
+};
+
+// Register a passkey (biometric login) for the currently logged in user
+export const registerUserPasskey = async () => {
+  const { data, error } = await supabase.auth.registerPasskey();
+  if (error) throw new Error(error.message);
+  return data;
 };
 
 export { supabase };

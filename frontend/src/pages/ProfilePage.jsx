@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import { getUserData, updateProfilePicture } from "../services/api"; 
-import { getCurrentUser, logoutUser } from "../hooks/useAuth"; 
+import { getCurrentUser, logoutUser, registerUserPasskey } from "../hooks/useAuth"; 
 
 const ProfilePage = () => {
     const [userData, setUserData] = useState(null);
     const [file, setFile] = useState(null);
+    const [registering, setRegistering] = useState(false);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -42,6 +44,18 @@ const ProfilePage = () => {
         navigate("/"); 
     };
 
+    const handleAddPasskey = async () => {  
+    setRegistering(true);  
+    try {  
+        await registerUserPasskey();  
+        toast.success("Biometric login set up on this device!", { position: "top-center" });  
+    } catch (error) {  
+        toast.error(error.message || "Could not set up biometric login.", { position: "top-center" });  
+    } finally {  
+        setRegistering(false);  
+    }  
+};  
+
     if (!userData) return <div className="text-center mt-10"><span className="loading loading-dots loading-lg"></span></div>;
 
     return (
@@ -67,6 +81,11 @@ const ProfilePage = () => {
                             Update Picture
                         </button>
                     </div>
+
+                    {/* Biometric Login Setup */}
+                    <button className="btn mt-6" onClick={handleAddPasskey} disabled={registering}>
+                        {registering ? "Setting up..." : "Set up biometric login on this device"}
+                    </button>
 
                     {/* Logout Button */}
                     <button className="btn btn-error mt-6" onClick={handleLogout}>

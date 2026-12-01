@@ -107,6 +107,10 @@ const Navbar = () => {
                     My Recipes
                 </NavLink>
 
+                <NavLink to="/favourites" className="btn btn-ghost btn-md">
+                    Favourites
+                </NavLink> 
+
                 <NavLink to="/feed" className="btn btn-ghost btn-md">
                     Feed
                 </NavLink>
@@ -114,6 +118,19 @@ const Navbar = () => {
                 <NavLink to="/add-recipe" className="btn btn-ghost btn-md">
                     Add Recipe
                 </NavLink>
+                
+                <NavLink to="/shopping-list" className="btn btn-ghost btn-md">
+                    Shopping List
+                </NavLink>
+                
+                <NavLink to="/meal-plan" className="btn btn-ghost btn-md"
+                    >Meal Plan
+                </NavLink>
+
+                <NavLink to="/profile" className="btn btn-ghost btn-md">
+                    Profile
+                </NavLink>  
+
 
             <label className="swap swap-rotate">
                 
