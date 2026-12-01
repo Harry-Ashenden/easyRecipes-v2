@@ -47,6 +47,11 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Health check / ping endpoint for UptimeRobot
+app.get('/ping', (req, res) => {
+  res.status(200).send('OK');
+});
+
 //Connect to DB then server Running
 connectDB().then(() => {
     app.listen(process.env.PORT, () => {
