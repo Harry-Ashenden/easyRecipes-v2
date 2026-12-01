@@ -32,6 +32,11 @@ app.use('/api/meal-planner', mealPlannerRoutes);
 app.use('/api/recipes', recipesRoutes);
 app.use('/api/shopping-list', shoppingListRoutes);
 
+// Health check / ping endpoint for UptimeRobot
+app.get('/ping', (req, res) => {
+  res.status(200).send('OK');
+});
+
 // 404 Error Handler
 app.use((req, res, next) => {
   res.status(404).json({
@@ -45,11 +50,6 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({
     error: err.message || 'Internal Server Error',
   });
-});
-
-// Health check / ping endpoint for UptimeRobot
-app.get('/ping', (req, res) => {
-  res.status(200).send('OK');
 });
 
 //Connect to DB then server Running
