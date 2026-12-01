@@ -55,17 +55,25 @@ export const getCurrentUser = async () => {
   return data.user;
 };
 
+// Turn the browser's vague WebAuthn error into something readable
+const getPasskeyErrorMessage = (error) => {
+  if (error.message?.includes("timed out or was not allowed")) {
+    return "Biometric prompt was cancelled or timed out.";
+  }
+  return error.message;
+};
+
 // Register a passkey (biometric login) for the currently logged in user
 export const registerUserPasskey = async () => {
   const { data, error } = await supabase.auth.registerPasskey();
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(getPasskeyErrorMessage(error));;
   return data;
 };
 
 // Login with a passkey (biometric)
 export const loginWithPasskey = async () => { 
   const { data, error } = await supabase.auth.signInWithPasskey(); 
-  if (error) throw new Error(error.message); 
+  if (error) throw new Error(getPasskeyErrorMessage(error));; 
   return data.user; 
 };
 
