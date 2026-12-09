@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { logoutUser } from "../hooks/useAuth";
 import { getUserProfilePicture } from "../services/api";
@@ -8,11 +8,47 @@ import { faBars, faChevronDown, faCircleUser } from "@fortawesome/free-solid-svg
 import { toast } from "react-toastify";
 
 
+// Helper for dropdown to open/close
+const useDropdown = () => {
+    const [isOpen, setIsOpen] = useState(false);
+    const ref = useRef(null);
+
+    const toggle = () => setIsOpen((prev) => !prev);
+    const close = () => setIsOpen(false);
+
+    useEffect(() => {
+        if (!isOpen) return; // nothing to listen for while closed
+
+        // pointerdown covers mouse, touch and pen, so it works on desktop, tablet and phone
+        const handleOutside = (e) => {
+            if (ref.current && !ref.current.contains(e.target)) {
+                setIsOpen(false);
+            }
+        };
+
+        const handleEscape = (e) => {
+            if (e.key === "Escape") setIsOpen(false);
+        };
+
+        document.addEventListener("pointerdown", handleOutside);
+        document.addEventListener("keydown", handleEscape);
+        return () => {
+            document.removeEventListener("pointerdown", handleOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, [isOpen]);
+
+    return { isOpen, toggle, close, ref };
+};
+
+
 const Navbar = () => {
 
     const navigate = useNavigate();
     const [profilePicture, setProfilePicture] = useState(null);
-    const [loading, setLoading] = useState(true); // Track loading state
+    const [loading, setLoading] = useState(true);
+    const mobileMenu = useDropdown(); 
+    const profileMenu = useDropdown(); 
 
 
     useEffect(() => {
@@ -49,7 +85,7 @@ const Navbar = () => {
             </NavLink>
             
             {/* Mobile Menu */}
-            <div className="dropdown dropdown-end sm:hidden">
+            <div ref={mobileMenu.ref} className="relative sm:hidden">
 
             <label className="swap swap-rotate">
                 
@@ -81,24 +117,31 @@ const Navbar = () => {
                 </svg>
             </label>
 
-                <button className="btn btn-ghost">
+                <button
+                    type="button" 
+                    className="btn btn-ghost"
+                    onClick={mobileMenu.toggle} 
+                    aria-expanded={mobileMenu.isOpen} 
+                    aria-label="Toggle menu" 
+                >
                     <FontAwesomeIcon icon={faBars} className="text-lg" />
                 </button>
 
-                <ul tabIndex={0} className="dropdown-content menu z-[1] bg-base-200 p-4 rounded-box shadow w-64 gap-2">
-                    <li><NavLink to="/my-recipes">My Recipes</NavLink></li>
-                    <li><NavLink to="/feed">Feed</NavLink></li>
-                    <li><NavLink to="/add-recipe">Add Recipe</NavLink></li>
-                    <li>
-                        <h2 className="menu-title"><NavLink to="/profile">Profile</NavLink></h2>
-                        <ul>
-                            <li><NavLink to="/shopping-list">Shopping List</NavLink></li>
-                            <li><NavLink to="/meal-plan">Meal Plan</NavLink></li>
-                            <li><NavLink to="/favourites">Favourites</NavLink></li>
-                        </ul>
-                    </li>
-                    <button onClick={handleLogout} className="btn btn-primary btn-sm">Logout</button>
-                </ul>
+                {mobileMenu.isOpen && ( 
+                    <ul className="absolute right-0 top-full mt-2 menu z-[1] bg-base-200 p-4 rounded-box shadow w-64 gap-2"> 
+                        <li><NavLink to="/feed" onClick={mobileMenu.close}>Feed</NavLink></li> 
+                        <li><NavLink to="/add-recipe" onClick={mobileMenu.close}>Add Recipe</NavLink></li> 
+                        <li>
+                            <h2 className="menu-title"><NavLink to="/profile" onClick={mobileMenu.close}>Profile</NavLink></h2> 
+                            <ul>
+                                <li><NavLink to="/shopping-list" onClick={mobileMenu.close}>Shopping List</NavLink></li> 
+                                <li><NavLink to="/meal-plan" onClick={mobileMenu.close}>Meal Plan</NavLink></li> 
+                                <li><NavLink to="/favourites" onClick={mobileMenu.close}>Favourites</NavLink></li> 
+                            </ul>
+                        </li>
+                        <button onClick={() => { mobileMenu.close(); handleLogout(); }} className="btn btn-primary btn-sm">Logout</button> 
+                    </ul>
+                )}
             </div>
 
             {/* Desktop Menu */}
@@ -163,27 +206,35 @@ const Navbar = () => {
             </label>
 
                 {/* Dropdown Profile Menu */}
-                <div className="dropdown dropdown-end">
-                    <button className="btn btn-ghost btn-md">
+                <div ref={profileMenu.ref} className="relative">
+                    <button
+                        type="button" 
+                        className="btn btn-ghost btn-md"
+                        onClick={profileMenu.toggle} 
+                        aria-expanded={profileMenu.isOpen} 
+                        aria-label="Toggle profile menu" 
+                    >
                         <div className="avatar">
                             <div className="w-8 rounded-full">
-                                {loading ? ( 
+                                {loading || !profilePicture ? (
                                     <FontAwesomeIcon icon={faCircleUser} size="2xl" />
                                 ) : (
-                                    <img src={profilePicture || <FontAwesomeIcon icon={faCircleUser} size="2xl" /> } alt="Profile picture"/>
+                                    <img src={profilePicture} alt="Profile picture"/>
                                 )} 
                             </div>
                         </div>
                         <FontAwesomeIcon icon={faChevronDown} />
                     </button>
 
-                    <ul tabIndex={0} className="dropdown-content menu z-[1] bg-base-200 p-6 rounded-box shadow w-56 gap-2">
-                        <li><NavLink to="/profile">Profile</NavLink></li>                        
-                        <li><NavLink to="/shopping-list">Shopping List</NavLink></li>
-                        <li><NavLink to="/meal-plan">Meal Plan</NavLink></li>
-                        <li><NavLink to="/favourites">Favourites</NavLink></li>               
-                         <button onClick={handleLogout} className="btn btn-primary btn-sm">Logout</button>
-                    </ul>
+                    {profileMenu.isOpen && ( 
+                        <ul className="absolute right-0 top-full mt-2 menu z-[1] bg-base-200 p-6 rounded-box shadow w-56 gap-2"> {/* 👈 changed (dropdown-content and tabIndex removed, positioning added) */}
+                            <li><NavLink to="/profile" onClick={profileMenu.close}>Profile</NavLink></li> 
+                            <li><NavLink to="/shopping-list" onClick={profileMenu.close}>Shopping List</NavLink></li> 
+                            <li><NavLink to="/meal-plan" onClick={profileMenu.close}>Meal Plan</NavLink></li> 
+                            <li><NavLink to="/favourites" onClick={profileMenu.close}>Favourites</NavLink></li> 
+                            <button onClick={() => { profileMenu.close(); handleLogout(); }} className="btn btn-primary btn-sm">Logout</button> 
+                        </ul>
+                    )}
                 </div>
 
 

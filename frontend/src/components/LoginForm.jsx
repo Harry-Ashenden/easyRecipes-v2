@@ -30,7 +30,6 @@ const LoginForm = () => {
 
         try {
             await loginUser(email, password);
-            toast.success("Login successful!");
             navigate("/profile");
         } catch (error) {
             toast.error(error.message || "Invalid login credentials.", {position: "top-center"});
@@ -44,7 +43,6 @@ const LoginForm = () => {
         setLoading(true); 
         try { 
             await loginWithPasskey(); 
-            toast.success("Login successful!"); 
             navigate("/profile"); 
         } catch (error) { 
             toast.error(error.message || "Biometric login failed.", {position: "top-center"}); 
