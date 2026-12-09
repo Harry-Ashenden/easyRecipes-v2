@@ -5,8 +5,6 @@ import { getUserProfilePicture } from "../services/api";
 import easyRecipesIcon from "../assets/easyRecipes-icon.png";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faChevronDown, faCircleUser } from "@fortawesome/free-solid-svg-icons";
-import { toast } from "react-toastify";
-
 
 // Helper for dropdown to open/close
 const useDropdown = () => {
@@ -64,7 +62,6 @@ const Navbar = () => {
 
     const handleLogout = async () => {
         await logoutUser();
-        toast.success("Logged out! See you soon", {position: "top-center"});
         navigate("/"); 
     };
 
@@ -129,6 +126,7 @@ const Navbar = () => {
 
                 {mobileMenu.isOpen && ( 
                     <ul className="absolute right-0 top-full mt-2 menu z-[1] bg-base-200 p-4 rounded-box shadow w-64 gap-2"> 
+                        <li><NavLink to="/my-recipes" onClick={mobileMenu.close}>My Recipes</NavLink></li> 
                         <li><NavLink to="/feed" onClick={mobileMenu.close}>Feed</NavLink></li> 
                         <li><NavLink to="/add-recipe" onClick={mobileMenu.close}>Add Recipe</NavLink></li> 
                         <li>
@@ -227,7 +225,7 @@ const Navbar = () => {
                     </button>
 
                     {profileMenu.isOpen && ( 
-                        <ul className="absolute right-0 top-full mt-2 menu z-[1] bg-base-200 p-6 rounded-box shadow w-56 gap-2"> {/* 👈 changed (dropdown-content and tabIndex removed, positioning added) */}
+                        <ul className="absolute right-0 top-full mt-2 menu z-[1] bg-base-200 p-6 rounded-box shadow w-56 gap-2">
                             <li><NavLink to="/profile" onClick={profileMenu.close}>Profile</NavLink></li> 
                             <li><NavLink to="/shopping-list" onClick={profileMenu.close}>Shopping List</NavLink></li> 
                             <li><NavLink to="/meal-plan" onClick={profileMenu.close}>Meal Plan</NavLink></li> 
